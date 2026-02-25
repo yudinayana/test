@@ -1,0 +1,354 @@
+html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор программ обучения | Премиум</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #e3dbd1;  /* приглушенный фон для контраста с карточкой */
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1rem;
+    }
+
+    /* премиальная карточка */
+    .calculator-card {
+      background-color: #FDFBF7;        /* премиальный бежевый */
+      max-width: 560px;
+      width: 100%;
+      padding: 2.5rem 2rem 2.8rem 2rem;
+      border-radius: 48px 48px 48px 48px;
+      box-shadow: 0 25px 45px -12px rgba(72, 58, 42, 0.25),
+                  0 8px 18px rgba(0,0,0,0.03),
+                  inset 0 1px 0 #ffffffcc;
+      transition: box-shadow 0.2s ease;
+      border: 1px solid rgba(212, 175, 55, 0.15);
+    }
+
+    .calculator-card:hover {
+      box-shadow: 0 30px 55px -15px rgba(100, 70, 30, 0.2);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: #2b2b2b;
+      margin-bottom: 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding-bottom: 0.8rem;
+      font-weight: 350;
+    }
+
+    .slider-container {
+      margin: 2.8rem 0 2.8rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 1rem;
+      color: #5a5a5a;
+      font-weight: 350;
+      margin-bottom: 0.6rem;
+      padding: 0 4px;
+    }
+
+    /* современный ползунок (тонкая линия, золотой кружок) */
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;                /* очень тонкая линия */
+      background: linear-gradient(90deg, #d4af37 0%, #d4af37 0%, #ddd 0%, #ddd 100%);
+      border-radius: 20px;
+      outline: none;
+      margin: 15px 0;
+      transition: background 0.1s;
+      cursor: pointer;
+    }
+
+    /* ползунок в браузерах webkit (Chrome, Safari, Edge) */
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      background: transparent;    /* фон задаём через сам input */
+      border-radius: 20px;
+      border: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      background: #FDFBF7;
+      border: 2px solid #D4AF37;
+      border-radius: 50%;
+      margin-top: -9px;           /* центровка относительно трека */
+      box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3), 0 2px 4px rgba(0,0,0,0.05);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      border-color: #c6a229;
+      box-shadow: 0 6px 14px rgba(212, 175, 55, 0.5);
+    }
+
+    /* Firefox */
+    input[type=range]::-moz-range-track {
+      width: 100%;
+      height: 4px;
+      background: transparent;
+      border-radius: 20px;
+      border: none;
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      background: #FDFBF7;
+      border: 2px solid #D4AF37;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+      transition: transform 0.15s, border-color 0.15s;
+      cursor: pointer;
+    }
+
+    input[type=range]::-moz-range-thumb:hover {
+      transform: scale(1.18);
+      border-color: #c6a229;
+    }
+
+    /* отображение текущего значения под ползунком */
+    .hours-value {
+      font-size: 2.2rem;
+      font-weight: 330;
+      color: #2e2e2e;
+      background: rgba(212, 175, 55, 0.04);
+      padding: 0.35rem 1.6rem;
+      border-radius: 100px;
+      display: inline-block;
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      backdrop-filter: blur(2px);
+    }
+
+    .hours-unit {
+      font-size: 1rem;
+      color: #6f6f6f;
+      margin-left: 4px;
+      font-weight: 300;
+    }
+
+    /* главная плашка с динамическим статусом */
+    .status-badge {
+      background-color: #f0f0f0;   /* резервный цвет */
+      padding: 1.3rem 1.8rem;
+      border-radius: 120px;
+      font-size: 2rem;
+      font-weight: 380;
+      letter-spacing: 0.01em;
+      text-align: center;
+      color: #2b2b2b;
+      box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(212, 175, 55, 0.1);
+      margin: 2rem 0 1.2rem 0;
+      transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, border-color 0.2s;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    /* подсказка про документ */
+    .document-hint {
+      font-size: 1.12rem;
+      color: #4f4f4f;
+      font-weight: 320;
+      background: rgba(212, 175, 55, 0.05);
+      padding: 0.8rem 1.6rem;
+      border-radius: 60px;
+      display: inline-block;
+      margin-top: 0.6rem;
+      border: 1px dashed rgba(212, 175, 55, 0.4);
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(2px);
+    }
+
+    .document-hint span {
+      font-weight: 420;
+      color: #2b2b2b;
+      border-bottom: 1px dotted #D4AF37;
+    }
+
+    /* footer для красоты */
+    .meta-note {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: #a1a1a1;
+      font-weight: 320;
+      text-align: center;
+      border-top: 1px solid rgba(212, 175, 55, 0.15);
+      padding-top: 1.4rem;
+    }
+
+    .flex-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* золотая тень при определённых статусах */
+    .status-badge.gold-shadow {
+      box-shadow: 0 15px 30px -15px #D4AF37, 0 0 0 1px rgba(212, 175, 55, 0.3);
+    }
+    .status-badge.green-soft {
+      box-shadow: 0 15px 30px -18px #2c7a4d, 0 0 0 1px rgba(70, 140, 70, 0.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator-card">
+    <h1>Объём программы</h1>
+
+    <!-- центральная зона с ползунком -->
+    <div class="slider-container">
+      <div class="slider-label">
+        <span>0 ч</span>
+        <span>300 ч</span>
+      </div>
+      <input type="range" id="hoursSlider" min="0" max="300" value="0" step="1">
+      <div class="hours-value" id="hoursDisplay">
+        0 <span class="hours-unit">часов</span>
+      </div>
+    </div>
+
+    <!-- динамическая плашка статуса (мягкая тень, скругление) -->
+    <div id="statusBadge" class="status-badge">
+      Выберите часы
+    </div>
+
+    <!-- текстовая подсказка о выдаваемом документе -->
+    <div id="documentHint" class="document-hint">
+      <span>⬤</span> удостоверение или диплом
+    </div>
+
+    <div class="meta-note">
+      * премиальная шкала обучения
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const slider = document.getElementById('hoursSlider');
+      const hoursDisplay = document.getElementById('hoursDisplay');
+      const statusBadge = document.getElementById('statusBadge');
+      const docHint = document.getElementById('documentHint');
+
+      // Функция обновления цвета ползунка (золотой прогресс)
+      function updateSliderBackground(value) {
+        const percent = (value / 300) * 100;
+        slider.style.background = `linear-gradient(90deg, #D4AF37 0%, #D4AF37 ${percent}%, #ddd ${percent}%, #ddd 100%)`;
+      }
+
+      // Главная функция обновления интерфейса
+      function updateUI() {
+        const hours = parseInt(slider.value, 10);
+
+        // Обновляем цифровое отображение со склонением
+        let hourWord;
+        if (hours % 10 === 1 && hours % 100 !== 11) {
+          hourWord = 'час';
+        } else if ([2, 3, 4].includes(hours % 10) && ![12, 13, 14].includes(hours % 100)) {
+          hourWord = 'часа';
+        } else {
+          hourWord = 'часов';
+        }
+        hoursDisplay.innerHTML = `${hours} <span class="hours-unit">${hourWord}</span>`;
+
+        // Обновляем фон ползунка
+        updateSliderBackground(hours);
+
+        // Определяем статус, цвет плашки, подсказку и дополнительные классы
+        let statusText = '';
+        let badgeColor = '';
+        let docText = '';
+        let extraClass = '';       // для особых теней
+
+        if (hours === 0) {
+          statusText = 'Выберите часы';
+          badgeColor = '#d9d9d9';      // мягкий серый
+          docText = '❔ Передвиньте ползунок';
+          extraClass = '';
+        } else if (hours >= 1 && hours <= 15) {
+          statusText = 'Микрокурс';
+          badgeColor = '#c0c0c0';      // сдержанный серый (металлик)
+          docText = '📜 выдаётся электронный сертификат';
+          extraClass = '';
+        } else if (hours >= 16 && hours <= 249) {
+          statusText = 'Повышение квалификации';
+          badgeColor = '#b7d7b0';      // приглушённый зеленоватый (премиальный, не яркий)
+          docText = '📜 удостоверение о повышении квалификации';
+          extraClass = 'green-soft';
+        } else if (hours >= 250) {
+          statusText = 'Профессиональная переподготовка';
+          badgeColor = '#eedbaa';       // мягкий золотистый оттенок, близкий к бежево-золотому
+          docText = '🎓 диплом о профессиональной переподготовке';
+          extraClass = 'gold-shadow';
+        }
+
+        // применяем цвет фона к badge
+        statusBadge.textContent = statusText;
+        statusBadge.style.backgroundColor = badgeColor;
+
+        // удаляем предыдущие дополнительные классы и добавляем новый (если есть)
+        statusBadge.classList.remove('gold-shadow', 'green-soft');
+        if (extraClass) {
+          statusBadge.classList.add(extraClass);
+        }
+
+        // обновляем подсказку с более тёплым акцентом
+        if (hours === 0) {
+          docHint.innerHTML = `<span>⬤</span> ${docText}`;
+        } else if (hours >= 1 && hours <= 15) {
+          docHint.innerHTML = `<span>📘</span> ${docText}`;
+        } else if (hours >= 16 && hours <= 249) {
+          docHint.innerHTML = `<span>📗</span> ${docText}`;
+        } else {
+          docHint.innerHTML = `<span>🏅</span> ${docText}`;
+        }
+      }
+
+      // Обработчик события
+      slider.addEventListener('input', updateUI);
+
+      // Инициализация при загрузке
+      updateUI();
+
+      // Дополнительно: синхронизация при изменении через касание/клик — уже есть input
+      // Для красоты: меняем прозрачность и т.д.
+    })();
+  </script>
+
+  <!-- небольшой фикс для placeholder в подсказке при 0 часов -->
+  <noscript>JavaScript рекомендуется включить</noscript>
+</body>
+</html>
